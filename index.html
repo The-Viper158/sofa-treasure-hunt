@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ezra's Treasure Hunt Clue Pack</title>
+<meta name="description" content="Ready-made sofa treasure hunt rounds for Ezra, with Dad reading clues and Eliza at base camp.">
+<style>
+:root{--bg:#fff8ec;--card:#fff;--ink:#243044;--muted:#667085;--red:#c2413a;--green:#2f7d5b;--blue:#2f6690;--gold:#e9a13b;--line:#ead9bd;--shadow:0 10px 30px rgba(80,55,20,.14)}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:2rem;line-height:1.08;margin:8px 0}h2{margin:28px 0 10px}h3{margin:0}
+.eyebrow{font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--red);font-size:.8rem}
+.lede{font-size:1.08rem;line-height:1.45;color:#3d4a61}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow);margin:14px 0}
+button{font:inherit;font-weight:750;border:0;border-radius:999px;padding:14px 18px;cursor:pointer;min-height:52px}
+button:active{transform:scale(.98)}button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.primary{background:var(--red);color:#fff;width:100%;font-size:1.15rem}
+.secondary{background:#eef4f8;color:var(--blue)}.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.green{background:var(--green);color:#fff}.gold{background:#fff1d6;color:#8a5700}
+.round{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.round p{margin:5px 0 0;color:var(--muted);line-height:1.35}
+.badge{display:inline-block;border-radius:999px;padding:3px 9px;font-size:.78rem;font-weight:800;background:#eef4f8;color:var(--blue)}
+.played{opacity:.72}.played .badge{background:#e7f4ec;color:var(--green)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.actions button{padding:10px 14px;min-height:44px}
+.hidden{display:none!important}
+.progress{display:flex;gap:7px;margin:16px 0}.dot{height:10px;flex:1;border-radius:99px;background:#ead9bd}.dot.done{background:var(--green)}.dot.now{background:var(--gold)}
+.clue{font-size:clamp(1.55rem,6vw,2.35rem);line-height:1.25;font-weight:750;margin:18px 0}
+.reveal{background:#fff8ec;border:1px dashed var(--gold);border-radius:16px;padding:14px;margin:12px 0;line-height:1.45}
+.reveal strong{display:block;margin-bottom:4px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.controls .wide{grid-column:1/-1}
+.hall li{margin:7px 0;line-height:1.4}.small{color:var(--muted);font-size:.94rem;line-height:1.45}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+@media(max-width:560px){.round{align-items:flex-start;flex-direction:column}.actions{justify-content:flex-start;width:100%}.actions button{flex:1}}
+</style>
+</head>
+<body>
+<main>
+<section id="home">
+  <div class="eyebrow">Base camp: the sofa</div>
+  <h1>Ezra's Treasure Hunt Clue Pack</h1>
+  <p class="lede">Dad reads a clue, Ezra fetches the treasure, and Eliza supervises from base camp. Pick a round, or jump straight into the next one you haven't played.</p>
+  <button class="primary" id="startNext">▶ Start next unplayed round</button>
+  <p class="small" id="progressText"></p>
+  <div id="rounds"></div>
+  <section class="card hall">
+    <h2 style="margin-top:0">🏆 Hall of fame — 19 December haul</h2>
+    <ul>
+      <li>A red hair bobble</li><li>A soft gingerbread man teddy</li><li>A ball</li>
+      <li>A windmill with balls inside</li><li><em>Tabby McTat</em> by Julia Donaldson</li>
+      <li>The silliest thing: a bath toy that squirts water out of its mouth when squeezed</li>
+    </ul>
+  </section>
+  <p class="small">Played rounds are remembered on this device only. No accounts, no tracking — just treasure.</p>
+</section>
+
+<section id="play" class="hidden" aria-live="polite">
+  <div class="topbar"><button class="ghost" id="backHome">← All rounds</button><span class="badge" id="levelBadge"></span></div>
+  <h2 id="roundTitle"></h2>
+  <div class="progress" id="dots" aria-hidden="true"></div>
+  <p class="small" id="clueCount"></p>
+  <div class="card">
+    <div class="clue" id="clueText"></div>
+    <div class="reveal hidden" id="hintBox"><strong>Hint for Dad</strong><span id="hintText"></span></div>
+    <div class="reveal hidden" id="answerBox"><strong>Answer</strong><span id="answerText"></span></div>
+    <div class="controls">
+      <button class="gold" id="showHint">Show hint</button>
+      <button class="secondary" id="showAnswer">Show answer</button>
+      <button class="ghost" id="prevClue">← Previous</button>
+      <button class="ghost" id="skipClue">Skip →</button>
+      <button class="green wide" id="foundIt">✓ Found it — next clue</button>
+    </div>
+  </div>
+</section>
+
+<section id="finish" class="hidden">
+  <div class="card" style="text-align:center">
+    <div style="font-size:3rem">🏆</div>
+    <h2>Round complete, explorer!</h2>
+    <p class="lede" id="finishText"></p>
+    <button class="primary" id="markPlayed">Mark this round as played</button>
+    <div class="controls">
+      <button class="secondary" id="nextRound">Start next unplayed</button>
+      <button class="ghost" id="finishHome">All rounds</button>
+      <button class="ghost wide hidden" id="undoPlayed">Undo — mark as not played</button>
+    </div>
+  </div>
+</section>
+</main>
+<script>
+"use strict";
+const ROUNDS=[
+{id:"s1",level:"Straightforward",title:"First Explorer",blurb:"The classic sofa hunt: colours, cuddles and a favourite book.",clues:[
+{c:"I'm the colour of Santa's suit and Rudolph's nose — find me something red that shows!",h:"Hair things, toys or a book cover all count.",a:"Something red, brought back to base camp."},
+{c:"Eliza needs a cloud to cuddle, soft and light — find something squishy and bring it right!",h:"A teddy or soft toy is perfect.",a:"A soft cuddly toy for Eliza."},
+{c:"Round like a bauble, round like the moon — find something circle-shaped, back here soon!",h:"Think ball, plate or lid.",a:"Something round."},
+{c:"Jingle bells, jingle bells, hear that sound? Find something that rattles when it's found!",h:"Shake it gently on the way back.",a:"Something that rattles or jingles."},
+{c:"Last one, explorer, the best of the rest — bring your favourite book, the one you love best!",h:"No wrong answer.",a:"Ezra's favourite book."}]},
+{id:"s2",level:"Straightforward",title:"Colour Hunt",blurb:"Five colours, five dashes around the house.",clues:[
+{c:"Green like the Christmas tree, tall and bright — find me something green and hold it tight!",h:"A toy, book or item of clothing.",a:"Something green."},
+{c:"Blue like the sky on a sunny day — find me something blue, hip hip hooray!",h:"Check toys and books first.",a:"Something blue."},
+{c:"Yellow like the sun and a banana too — find me something yellow, just for you!",h:"Kitchen things count if Dad says yes.",a:"Something yellow."},
+{c:"Orange like a carrot and a pumpkin's face — find me something orange from its hiding place!",h:"A toy or book is easiest.",a:"Something orange."},
+{c:"Purple like grapes and a wizard's hat — find me something purple, just like that!",h:"Any shade of purple counts.",a:"Something purple."}]},
+{id:"s3",level:"Straightforward",title:"Around the House",blurb:"Everyday things from everyday places.",clues:[
+{c:"Two cosy friends that hug your toes — find a pair of socks, off you go!",h:"The sock drawer is the place.",a:"A pair of socks."},
+{c:"Soft and squishy, I hold your head at night — bring me a pillow, hold it tight!",h:"From Ezra's bed.",a:"A pillow."},
+{c:"I go on your foot when we go out the door — bring me one shoe, then run back for more!",h:"One shoe is enough for treasure.",a:"One shoe."},
+{c:"I help you drink your juice or milk — find a cup, smooth as silk!",h:"A plastic cup from the kitchen.",a:"A cup."},
+{c:"I'm cuddly and I sleep in your bed — bring your favourite teddy, enough said!",h:"The most-loved one wins.",a:"A favourite teddy or soft toy."}]},
+{id:"t1",level:"Trickier",title:"Think Like an Explorer",blurb:"A little thinking before the dashing.",clues:[
+{c:"I have pages and pictures but I'm not your book. People send me at Christmas — come on, have a look!",h:"It might be standing on a shelf or mantelpiece.",a:"A Christmas card."},
+{c:"I have no feet but I love to roll. I might carry passengers, parcels or pretend pizzas.",h:"Something with wheels.",a:"A toy vehicle or anything with wheels."},
+{c:"I wear stripes like a zebra but I'm not an animal. My stripes might go up, down or all the way round.",h:"Check the clothes drawer.",a:"Something striped."},
+{c:"I belong to someone very small at base camp. I'm much too tiny for a big explorer like you — but Eliza will know me.",h:"A tiny sock, cup or soft toy.",a:"Something belonging to Eliza."},
+{c:"Mum missed the whole hunt. Find the one thing you'd most like to show her when she gets home.",h:"Be ready to tell the story.",a:"Ezra's chosen show-and-tell treasure."}]},
+{id:"t2",level:"Trickier",title:"Senses Hunt",blurb:"Listen, feel, sniff and look.",clues:[
+{c:"Close your eyes and use your ears — find something that makes a noise when it's near!",h:"Shake, squeeze or tap it.",a:"Something that makes a sound."},
+{c:"I'm not a blanket but I'm soft to touch. Find something fluffy — it doesn't need to be much!",h:"A cushion, teddy or jumper.",a:"Something soft or fluffy."},
+{c:"I shine or sparkle when I catch the light — find something glittery, shiny or bright!",h:"A bauble is ideal, handled carefully.",a:"Something shiny or sparkly."},
+{c:"I'm bumpy or rough, not smooth at all — find something with a funny feel, big or small!",h:"A pine cone, brush or textured toy.",a:"Something rough or bumpy."},
+{c:"Last one, explorer: find the silliest thing in the whole house. If Dad laughs, you win. If Eliza laughs, double points!",h:"The squirting bath toy set a high bar.",a:"The silliest thing Ezra can find."}]},
+{id:"t3",level:"Trickier",title:"Big and Small",blurb:"Sizes, shapes and counting.",clues:[
+{c:"I'm the biggest soft thing you can carry safely — bring it back slowly, explorer!",h:"A big cushion works well.",a:"The biggest soft thing Ezra can carry."},
+{c:"Now the opposite: find something tiny that fits in your hand, then bring it back to base camp land!",h:"A small toy or button-sized treasure (Dad checks it's safe).",a:"Something tiny and safe."},
+{c:"I have four corners, one on each side — find something square, there's nowhere to hide!",h:"A book, cushion or picture.",a:"Something square."},
+{c:"Count them carefully: bring me three things that are all the same colour!",h:"Any colour Ezra chooses.",a:"Three matching-colour things."},
+{c:"Find something longer than your arm — carry it carefully, keep it from harm!",h:"A toy sword, umbrella or wrapping-paper tube.",a:"Something longer than Ezra's arm."}]},
+{id:"c1",level:"Cryptic",title:"Cryptic Five",blurb:"The original brain-teasers, for a thinking explorer.",clues:[
+{c:"I match the tree but I'm not a bauble or light. I'm the colour of grass after rain. Find me something that colour.",h:"Green, but say it like a secret.",a:"Something green."},
+{c:"Two of us, a matching pair. We hug your toes and live in a drawer. Sometimes we get lost in the wash and never come back. Bring us both.",h:"They come in twos.",a:"A pair of socks."},
+{c:"I tell a story but I'm not a book. I might have a picture on the front and writing inside. People send me through the post at Christmas.",h:"Check where cards are displayed.",a:"A Christmas card."},
+{c:"All day I'm flat and boring. All night I hold your dreams. I'm soft, I'm squishy, and I live where you sleep.",h:"It lives on the bed.",a:"A pillow."},
+{c:"No clues for this one, explorer. Find the silliest thing in the whole house. If Dad laughs, you win. If Eliza laughs, you win double.",h:"Trust the explorer.",a:"The silliest thing in the house."}]},
+{id:"c2",level:"Cryptic",title:"Riddle Rooms",blurb:"Each riddle points to a room as well as a thing.",clues:[
+{c:"I live where the water splashes and bubbles pop. I might squirt, float or bob on top. Bring me back — but keep me dry!",h:"The bathroom holds the answer.",a:"A bath toy."},
+{c:"I live where breakfast is made and cups clink. I hold your juice when you want a drink.",h:"Head for the kitchen cupboard.",a:"A cup or beaker."},
+{c:"I live by the door where journeys start. I protect a foot and I have a sole — but no heart.",h:"One is enough.",a:"A shoe."},
+{c:"I live where stories sleep in a row. Pick the one with an animal you know.",h:"The bookshelf, animal edition.",a:"A book with an animal in it."},
+{c:"I live where you dream, and I'm cuddly too. I wait all day just to hug you.",h:"Bedtime's best friend.",a:"A teddy or comfort toy from the bed."}]},
+{id:"c3",level:"Cryptic",title:"What Am I?",blurb:"Proper riddles, explorer level: expert.",clues:[
+{c:"I have hands but I cannot clap. I tell you when it's snack time, nap time and bath time.",h:"It hangs or stands and ticks through the day. A toy version counts too.",a:"A clock (or toy clock)."},
+{c:"I have teeth but I never bite. I tidy your hair and make it look right.",h:"Bathroom or bedroom drawer.",a:"A hairbrush or comb."},
+{c:"I open and close but I'm not a door. Stories and pictures are what I'm for.",h:"It has a cover and pages.",a:"A book."},
+{c:"I have a neck but no head. I hold water or juice instead.",h:"Ezra's own bottle is perfect.",a:"A bottle."},
+{c:"I go up and down but never move from my spot. I help you see if the bath is too hot — or not. Explorer, this one's a thinking one: bring something that helps Dad check.",h:"If there's no thermometer handy, any bath-time helper counts.",a:"A bath thermometer or bath-time helper."}]}
+];
+const KEY="ezra-treasure-hunt-played-v1";
+let played=new Set(JSON.parse(localStorage.getItem(KEY)||"[]"));
+let current=null,index=0;
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(KEY,JSON.stringify([...played]))}
+function show(id){["home","play","finish"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
+function renderHome(){
+  $("progressText").textContent=played.size+" of "+ROUNDS.length+" rounds played on this device.";
+  const next=ROUNDS.find(r=>!played.has(r.id));
+  $("startNext").textContent=next?"▶ Start next unplayed: "+next.title:"↻ All played — start again from the first";
+  const wrap=$("rounds");wrap.textContent="";
+  ["Straightforward","Trickier","Cryptic"].forEach(level=>{
+    const h=document.createElement("h2");h.textContent=level;wrap.appendChild(h);
+    ROUNDS.filter(r=>r.level===level).forEach(r=>{
+      const card=document.createElement("section");card.className="card round"+(played.has(r.id)?" played":"");
+      const left=document.createElement("div");
+      const badge=document.createElement("span");badge.className="badge";badge.textContent=played.has(r.id)?"✓ Played":r.level;
+      const title=document.createElement("h3");title.textContent=r.title;
+      const blurb=document.createElement("p");blurb.textContent=r.blurb;
+      left.append(badge,title,blurb);
+      const actions=document.createElement("div");actions.className="actions";
+      const start=document.createElement("button");start.className="secondary";start.textContent="Start round";
+      start.onclick=()=>startRound(r.id);
+      const toggle=document.createElement("button");toggle.className="ghost";
+      toggle.textContent=played.has(r.id)?"Undo played":"Mark played";
+      toggle.onclick=()=>{played.has(r.id)?played.delete(r.id):played.add(r.id);save();renderHome()};
+      actions.append(start,toggle);card.append(left,actions);wrap.appendChild(card);
+    });
+  });
+}
+function startRound(id){current=ROUNDS.find(r=>r.id===id);index=0;renderClue();show("play")}
+function startNext(){const next=ROUNDS.find(r=>!played.has(r.id))||ROUNDS[0];startRound(next.id)}
+function renderClue(){
+  const clue=current.clues[index];
+  $("levelBadge").textContent=current.level;
+  $("roundTitle").textContent=current.title;
+  $("clueCount").textContent="Clue "+(index+1)+" of "+current.clues.length+" — read it out, explorer!";
+  $("clueText").textContent="“"+clue.c+"”";
+  $("hintText").textContent=clue.h;$("answerText").textContent=clue.a;
+  $("hintBox").classList.add("hidden");$("answerBox").classList.add("hidden");
+  $("showHint").textContent="Show hint";$("showAnswer").textContent="Show answer";
+  $("prevClue").disabled=index===0;$("prevClue").style.opacity=index===0?.45:1;
+  $("foundIt").textContent=index===current.clues.length-1?"✓ Found it — finish round":"✓ Found it — next clue";
+  const dots=$("dots");dots.textContent="";
+  current.clues.forEach((_,i)=>{const d=document.createElement("span");d.className="dot"+(i<index?" done":i===index?" now":"");dots.appendChild(d)});
+}
+function advance(){if(index<current.clues.length-1){index++;renderClue()}else{finish()}}
+function finish(){
+  $("finishText").textContent="“"+current.title+"” is done. Base camp is very proud of the explorer.";
+  $("markPlayed").classList.toggle("hidden",played.has(current.id));
+  $("undoPlayed").classList.toggle("hidden",!played.has(current.id));
+  show("finish");
+}
+$("startNext").onclick=startNext;
+$("backHome").onclick=()=>{renderHome();show("home")};
+$("showHint").onclick=()=>{const b=$("hintBox");b.classList.toggle("hidden");$("showHint").textContent=b.classList.contains("hidden")?"Show hint":"Hide hint"};
+$("showAnswer").onclick=()=>{const b=$("answerBox");b.classList.toggle("hidden");$("showAnswer").textContent=b.classList.contains("hidden")?"Show answer":"Hide answer"};
+$("prevClue").onclick=()=>{if(index>0){index--;renderClue()}};
+$("skipClue").onclick=advance;
+$("foundIt").onclick=advance;
+$("markPlayed").onclick=()=>{played.add(current.id);save();finish()};
+$("undoPlayed").onclick=()=>{played.delete(current.id);save();finish()};
+$("nextRound").onclick=startNext;
+$("finishHome").onclick=()=>{renderHome();show("home")};
+renderHome();
+</script>
+</body>
+</html>
